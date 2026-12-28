@@ -920,9 +920,6 @@ body.quad #scene .stormSill svg{width:74%!important}
 #getApp{border:1px solid #7eeaff66;border-radius:14px;padding:9px 14px;background:#7eeaff1f;color:#dffaff;font:700 14px DM Sans,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 #race{display:inline-flex;gap:8px;align-items:center;justify-content:center;margin:4px auto 0;padding:3px 12px;border-radius:12px;background:#0b1636b3;color:#dfe9ff;font:600 14px DM Sans,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #race b{color:#ffdc87}#race.late b{color:#ff9fb0}
-#modal .how{display:grid;gap:10px;margin:14px 0;padding:0;list-style:none;text-align:left}
-#modal .how li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center}
-#modal .how svg{width:34px;height:34px}
 #modal .beat{font:800 46px/1.1 DM Sans,system-ui,sans-serif;color:#ffdc87;margin:8px 0 2px;font-variant-numeric:tabular-nums}
 #success .duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 12px}
 #success .duel div{padding:10px;border-radius:14px;background:#0b163699;border:1px solid #ffffff1f}
@@ -941,7 +938,7 @@ body.quad #scene .stormSill svg{width:74%!important}
  header{padding-block:4px!important}.level{margin-block:0!important;min-height:0!important}#diff{display:none}
  #meters{margin-block:4px!important}#meters .meter{padding-block:4px!important}
  #note{min-height:0!important}main nav{margin-block:4px!important}main nav button{min-height:44px!important;padding-block:8px!important}footer{margin-block:0!important}
- #modal .how{gap:7px;margin:8px 0;font-size:15px;line-height:1.3}#modal .beat{font-size:36px;margin:2px 0}#modal p{margin:4px 0}#modal h2{font-size:21px}
+ #modal .beat{font-size:34px;margin:0}#modal p{margin:4px 0}#modal h2{font-size:21px}#modal .demo{max-height:140px}
 }
 main footer{background:#091022b8;border-radius:14px}
 @media(max-height:900px){
@@ -953,6 +950,20 @@ main footer{background:#091022b8;border-radius:14px}
  body:has(#tray:not([hidden])):not(.tallBoard) #stage{width:min(100%,calc(100svh - 318px))!important}
  body.tallBoard #stage{width:min(100%,calc((100svh - 268px)*.8))!important}
 }
+#modal .demo{display:block;width:100%;max-height:190px;margin:10px auto 6px}
+#modal .say{font-size:17px;line-height:1.45;margin:4px 0 12px}#modal .say b{color:#ffe0a3}#modal .extra{font-size:14px}
+.demo .b0,.demo .b1,.demo .b2,.demo .m1,.demo .m2,.demo .ok,.demo .ring{animation:6s linear infinite}
+.demo .b0{animation-name:d0}.demo .b1,.demo .m1{animation-name:d1}.demo .b2,.demo .m2{animation-name:d2}.demo .ok{animation-name:d3}.demo .ring{animation-name:dring;transform-origin:150px 77px}
+.demo .finger{animation:dfinger 6s ease infinite}
+@keyframes d0{0%,19%{opacity:1}20%,97%{opacity:0}100%{opacity:1}}
+@keyframes d1{0%,19%{opacity:0}20%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes d2{0%,49%{opacity:0}50%,96%{opacity:1}99%,100%{opacity:0}}
+@keyframes d3{0%,54%{opacity:0}58%,96%{opacity:1}99%,100%{opacity:0}}
+@keyframes dring{0%,17%{opacity:0;transform:scale(.4)}20%{opacity:.9}30%,47%{opacity:0;transform:scale(1.7)}47.1%{transform:scale(.4)}50%{opacity:.9}60%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes dfinger{0%{transform:translate(38px,34px);opacity:0}10%{opacity:1}16%{transform:translate(6px,6px)}19%{transform:none}25%,44%{transform:translate(8px,9px)}49%{transform:none}56%{transform:translate(8px,9px);opacity:1}68%,100%{transform:translate(42px,38px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.demo *{animation:none!important}.demo .b0,.demo .b1,.demo .m1,.demo .ring{opacity:0}}
+#cells{position:absolute}
+#coach{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;z-index:9;padding:9px 14px;border-radius:14px;background:#f3f8ff;color:#0b1636;font:700 15px/1.3 DM Sans,system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 22px #0009}
 </style></head>
 <body class="onStart">
 <div id="sky" aria-hidden="true"><div id="scene"></div><canvas id="distant"></canvas><div class="drift"></div><i class="meteor"></i><i class="meteor second"></i><canvas id="mountains"></canvas></div>
@@ -1721,7 +1732,7 @@ const music={paused:true,offset:0,starts:0,
  }
 }
 setTimeout(()=>{if(preferences.music)music.load().catch(()=>{})})
-const preferences={music:true,fx:true,ambient:60},audioKey='lightlink-audio'
+const preferences={music:true,fx:true,ambient:40},audioKey='lightlink-audio'
 try{Object.assign(preferences,JSON.parse(localStorage.getItem(audioKey)))}catch{}
 const mixer=$('#mixer')
 mixer.innerHTML='<h2 id="soundTitle">'+T('Ton','Sound')+'</h2><button class="close" aria-label="'+T('Schließen','Close')+'">'+icon('M6 6l12 12M6 18 18 6')+'</button>'+
@@ -2640,7 +2651,7 @@ function extraArt(a){
   const examples=[
    [T('Ziel und Reflexionen','Targets and turns'),T('Führe jede Farbe vom Dreieck zum passenden Ring. Jeder Knick zählt einmal. Die Zahl unter dem Brett gibt genau vor, wie oft der Strahl abbiegen muss.','Connect each triangle to its matching ring. Each bend counts once. Match the exact number of turns below the board.')],
    [T('Zahlen und Abstand','Totals and spacing'),T('Oben zählst du Spiegel pro Spalte, links pro Reihe. Feste Spiegel und ◇ zählen mit. Spiegel dürfen nicht direkt nebeneinander oder übereinander stehen. Diagonal ist erlaubt.','Top numbers count mirrors per column, left numbers per row. Fixed mirrors and ◇ count too. Mirrors can touch diagonally but cannot share an edge.')],
-   [T('Tippen, Wischen und Löschen','Tap, swipe and erase'),T('Tippe für ×, ◇, ╲, ╱ oder leer. Halte zum Löschen gedrückt. Wische über leere Felder für ×. Beginne auf einem ×, um Kreuze zu löschen.','Tap to cycle through ×, ◇, ╲, ╱ and empty. Hold to clear. Swipe from an empty cell to add crosses or from a cross to erase them.')],
+   [T('Tippen, Wischen und Löschen','Tap, swipe and erase'),T('Tippe für ╱, ╲, × oder leer. Halte zum Löschen gedrückt. Wische über leere Felder für ×. Beginne auf einem ×, um Kreuze zu löschen.','Tap to cycle through ╱, ╲, × and empty. Hold to clear. Swipe from an empty cell to add crosses or from a cross to erase them.')],
    [T('Lichtwege und Wände','Paths and walls'),T('Jeder Spiegel muss Licht umlenken. Strahlen dürfen sich kreuzen, aber keine Strecke teilen. Goldene Wände stoppen das Licht. Eine Kreuzung ist keine Reflexion.','Every mirror must turn light. Beams may cross but cannot share a segment. Gold walls block light. Crossings do not count as turns.')],
    [T('Testen und Prüfen','Testing and checking'),T('Tippe auf ein Dreieck, um Start und Ziel zu markieren. „Lasertest“ zeigt kurz die Strahlen. Die Zahl der Tests ist begrenzt. Die erste falsche Prüfung ist frei. Die zweite kostet einmalig einen Stern. Jedes Rätsel hat genau eine Lösung.','Tap a triangle to highlight its start and target. Laser tests are limited and briefly reveal the beams. The first incorrect check is free. The second costs one star, once. Every puzzle has exactly one solution.')]
   ]
@@ -4415,6 +4426,7 @@ else showStart()
  const race=document.createElement('div');race.id='race';$('#diff').after(race)
  const clock=()=>{
   if(!run)return
+  if(waiting&&!won)run.time=0
   race.innerHTML='<span>'+clockText(run.time)+'</span>'+(duel?'<b>'+T('Ziel ','Beat ')+clockText(duel.ms)+'</b>':'')
   race.classList.toggle('late',!!duel&&run.time>duel.ms)
  }
@@ -4424,23 +4436,75 @@ else showStart()
  window.launch=(kind,k=0,d=0,again=false)=>{original(kind,k,d,again);$('main h1').textContent=title();clock()}
  function open(p){
   const k=duel?50:index
+  wipe();coach=null;waiting=true
   storeData.runs['e0-'+k]={time:0,design:p};launch('endless',k,0)
  }
- const step=(art,text)=>'<li><svg viewBox="0 0 34 34" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg><span>'+text+'</span></li>'
+ // Newcomers expect a mirror from the first tap. The app starts with × because its guided first level explains it.
+ const CYCLE={0:3,3:1,1:2,2:0,4:3},app=move
+ let waiting=true,coach=null,cueCheck=false
+ // Every draw rewrites the check button, so the hand is put back afterwards.
+ const lessons=teach
+ window.teach=()=>{lessons();if(cueCheck&&ready&&!won&&!$('#check .hand33'))cueButton('#check')}
+ // Free light for the first two taps: that shows what a mirror does.
+ const shine=ms=>{clearTimeout(timer);visible=(1<<src.length)-1;draw();timer=setTimeout(()=>{dark();draw()},ms)}
+ window.move=i=>{
+  if(won||missingCell(i)||portalCell(i))return
+  if(waiting){waiting=false;run.time=0;lastTick=performance.now()}
+  if(armed||i===puzzle[7]?.pivot||isBlock(board[i])||fixed.includes(i))app(i)
+  else{selectCell(i);historyStack.push([...board]);board[i]=CYCLE[board[i]];play(board[i]===3?630:490);draw()}
+  guideOn(i)
+ }
+ // A hand on the board for the first two taps, then the numbers, then the check button. Only once per visit.
+ const wipe=()=>{cueCheck=false;document.querySelectorAll('#gesture32,#coach').forEach(e=>e.remove());document.querySelectorAll('#check .hand33').forEach(e=>e.remove());$('#check').classList.remove('cue33')}
+ function say(text,cell){
+  $('#coach')?.remove()
+  const box=document.createElement('div');box.id='coach';box.setAttribute('role','status');box.textContent=text
+  const y=Math.floor(cell/6),low=y<height()/2
+  box.style.top=low?(y+1.55)*100/height()+'%':'auto';box.style.bottom=low?'auto':(height()-y+.35)*100/height()+'%'
+  $('#cells').append(box)
+ }
+ function point(cell){
+  $('#gesture32')?.remove()
+  const x=(cell%6+.5)*100/6,y=(Math.floor(cell/6)+.5)*100/height(),hand=document.createElement('div')
+  hand.id='gesture32';hand.className='tap';hand.ariaHidden='true'
+  hand.innerHTML='<i style="left:'+cell%6*100/6+'%;top:'+Math.floor(cell/6)*100/height()+'%;height:'+100/height()+'%"></i><div style="left:'+x+'%;top:'+y+'%"><b></b>'+palm+'</div>'
+  hand.style.cssText='inset:0;position:absolute;pointer-events:none'
+  $('#cells').append(hand)
+ }
+ function startCoach(){
+  // The second tap turns the mirror into ╲, so the hand starts where that is right.
+  const cells=Object.keys(sol).map(Number).filter(i=>sol[i]===1&&!fixed.includes(i)&&i!==puzzle[7]?.dual?.i&&i!==puzzle[7]?.split?.i)
+  if(!cells.length)return
+  const mid=(height()-1)/2;cells.sort((a,b)=>Math.abs(Math.floor(a/6)-mid)-Math.abs(Math.floor(b/6)-mid))
+  coach={step:0,cell:cells[0]}
+  point(coach.cell);say(T('Tippe hier: So setzt du einen Spiegel.','Tap here to place a mirror.'),coach.cell)
+ }
+ function guideOn(i){
+  if(!coach)return
+  if(coach.step===0){coach.cell=i;if(board[i]!==3){wipe();coach=null;return}coach.step=1;shine(20000);point(i);say(T('Tippe nochmal: So drehst du ihn.','Tap again to turn it.'),i);return}
+  if(coach.step===1){coach.step=2;wipe();shine(5000);say(T('Super! Die Zahlen am Rand sagen, wie viele Spiegel in jede Reihe und Spalte gehören.','Great! The numbers at the edge say how many mirrors belong in each row and column.'),coach.cell);return}
+  if(coach.step===2){coach.step=3;wipe()}
+  if(coach.step===3&&ready){coach=null;cueCheck=true;draw()}
+ }
+ const demo=()=>'<svg class="demo" viewBox="0 0 300 176" role="img" aria-label="'+T('Tippen setzt einen Spiegel. Nochmal tippen dreht ihn, bis der Laser seinen Kreis trifft.','A tap places a mirror. Another tap turns it until the laser hits its circle.')+'">'+
+  [0,1,2].flatMap(r=>[0,1,2].map(c=>'<rect x="'+(81+c*46)+'" y="'+(8+r*46)+'" width="46" height="46" fill="'+((r+c)%2?'#16233f':'#1d2d4e')+'"/>')).join('')+
+  '<rect x="81" y="8" width="138" height="138" rx="8" fill="none" stroke="#52668f" stroke-width="1.5"/><path d="M58 68l15 9-15 9Z" fill="#57ebff"/>'+
+  '<g fill="none" stroke="#57ebff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="b0" d="M78 77H219"/><path class="b1" d="M78 77H150V8"/><path class="b2" d="M78 77H150V150"/></g>'+
+  '<circle cx="150" cy="160" r="9" fill="#0b1636" stroke="#57ebff" stroke-width="3"/><path class="ok" d="M145.5 160l3.5 3.5 6-7" fill="none" stroke="#57ebff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<g stroke="#ffe0a3" stroke-width="8" stroke-linecap="round"><path class="m1" d="M136 91l28-28"/><path class="m2" d="M136 63l28 28"/></g><circle class="ring" cx="150" cy="77" r="20" fill="none" stroke="#fff" stroke-width="3"/><g transform="translate(139 72)"><g class="finger">'+palm.replace('<svg ','<svg width="44" height="50" ')+'</g></g></svg>'
  function intro(){
   const f=puzzle[7]||{},special=['split','dual','pivot','gate','portal'].find(k=>f[k]!==undefined)
   popup(duel?T('Schaffst du es schneller?','Can you beat this?'):T('Lenke das Licht','Guide the light'),
-   (duel?'<p class="beat">'+clockText(duel.ms)+'</p><p>'+T('So schnell wurde dieses Rätsel gelöst.','That is how fast this puzzle was solved.')+'</p>':'')+
-   '<ul class="how">'+
-   step('<path d="M2 24H17V4" stroke="#57ebff"/><path d="M10 31 24 17" stroke="#ffe0a3" stroke-width="4"/>',T('Tippe auf ein Feld, um einen Spiegel zu setzen. Nochmal tippen dreht ihn.','Tap a square to place a mirror. Tap again to turn it.'))+
-   step('<circle cx="17" cy="17" r="9" stroke="#ff69b5"/><path d="M12.5 17.5l3 3 6-7" stroke="#ff69b5"/>',T('Jeder Laser muss sein Ziel in derselben Farbe treffen, mit genau so vielen Reflexionen, wie unten steht.','Every laser must reach the target of its color with exactly the number of reflections shown below.'))+
-   step('<rect x="5" y="5" width="24" height="24" rx="6" stroke="#8fa6d8"/><path d="M14 12l4-2v14" stroke="#8fa6d8"/>',T('Die Zahl am Rand sagt, wie viele Spiegel in die Reihe gehören. Zwei Spiegel dürfen sich nicht direkt berühren.','The number at the edge says how many mirrors belong in that line. Two mirrors never touch side by side.'))+
-   '</ul>'+(special?'<p><b>'+featureText[special][0]+':</b> '+(['pivot','gate','portal'].includes(special)?T('Tippe oben auf das ?, um die Regel zu sehen.','Tap the ? at the top to see the rule.'):T('Tippe neben dem Block auf das ?, um ihn zu verstehen.','Tap the ? next to the block to see how it works.'))+'</p>':''),
-   T('Los geht’s','Play'),()=>{run.time=0;lastTick=performance.now();clock()})
+   (duel?'<p class="beat">'+clockText(duel.ms)+'</p>':'')+demo()+
+   '<p class="say"><b>'+T('Tippen','Tap')+'</b> '+T('setzt einen Spiegel.','to place a mirror.')+' <b>'+T('Nochmal tippen','Tap again')+'</b> '+T('dreht ihn.','to turn it.')+'<br>'+T('Lenke jeden Laser in seinen Kreis.','Guide every laser into its circle.')+'</p>'+
+   (special?'<p class="extra"><b>'+featureText[special][0]+':</b> '+(['pivot','gate','portal'].includes(special)?T('Tippe oben auf das ?, um die Regel zu sehen.','Tap the ? at the top to see the rule.'):T('Tippe neben dem Block auf das ?, um ihn zu verstehen.','Tap the ? next to the block to see how it works.'))+'</p>':''),
+   T('Los geht’s','Play'),()=>{waiting=true;run.time=0;clock();if(!taught){taught=true;startCoach()}})
  }
+ let taught=false
  const link=()=>SITE+(document.documentElement.lang==='de'?'spiel':'play')+'.html#'+LinkCode.pack(puzzle,run.time)
  const show=winShow
  window.winShow=()=>{
+  wipe();coach=null
   const won=duel&&run.time<duel.ms,last=duel||index>=STARTERS.length-1,sec=Math.abs(Math.round((duel?.ms-run.time)/1000))
   if(duel)$('#winTitle').textContent=won?T('Schneller!','Faster!'):T('Geschafft!','Solved!')
   $('#winStats').innerHTML=duel?'':'<span>'+clockText(run.time)+'</span>'
