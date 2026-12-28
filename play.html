@@ -1323,7 +1323,7 @@ return {generate,solve,layouts,deduce,clues}
 if(typeof module!=='undefined')module.exports=Forge
 
 </script><script>
-const levels=Array.from({length:185},()=>([[5,3],[[6,2],[6,1]],[2,2],{"6":3,"14":3,"18":1,"32":3},[18],[],0,{}]))
+const levels=Array.from({length:185},()=>([[4,2],[[-1,2],[-1,0]],[2,2],{"5":1,"13":1,"17":1,"25":3},[5],[],0,{}]))
 
 </script><script>
 // Special rules are data on a puzzle. Gates are edges, splitters and pivots are cells.
@@ -4416,7 +4416,7 @@ if(typeof disarm==='undefined')location.replace((en?'./en.html':'./index.html')+
 else if(location.hash==='#daily'){showStart();launch('daily')}
 else showStart()
 
-</script><script>const STARTERS=[[[5,3],[[6,2],[6,1]],[2,2],{"6":3,"14":3,"18":1,"32":3},[18],[],0,{}],[[3,4],[[-1,5],[-1,2]],[2,2],{"14":1,"22":1,"26":1,"34":3},[22],[],0,{"short":true}],[[1,4],[[1,6],[0,6]],[3,3],{"9":1,"12":3,"17":1,"29":1,"31":3,"33":3},[],[[10,11]],1,{}],[[3,2],[[4,6],[-1,1]],[3,4],{"2":3,"4":1,"6":1,"17":3,"20":3,"24":1,"29":3},[],[[7,8]],2,{}],[[0,2,3],[[2,6],[0,6],[5,6]],[3,3,3],{"0":1,"12":1,"14":1,"16":3,"21":1,"24":3,"28":3,"33":1,"35":1},[],[],1,{}]];
+</script><script>const STARTERS=[[[4,2],[[-1,2],[-1,0]],[2,2],{"5":1,"13":1,"17":1,"25":3},[5],[],0,{}],[[3,4],[[-1,5],[-1,2]],[2,2],{"14":1,"22":1,"26":1,"34":3},[22],[],0,{"short":true}],[[1,4],[[1,6],[0,6]],[3,3],{"9":1,"12":3,"17":1,"29":1,"31":3,"33":3},[],[[10,11]],1,{}],[[3,2],[[4,6],[-1,1]],[3,4],{"2":3,"4":1,"6":1,"17":3,"20":3,"24":1,"29":3},[],[[7,8]],2,{}],[[0,2,3],[[2,6],[0,6],[5,6]],[3,3,3],{"0":1,"12":1,"14":1,"16":3,"21":1,"24":3,"28":3,"33":1,"35":1},[],[],1,{}]];
 // One puzzle from a link (or one of a few starters), a time to beat, then the way into the app.
 (()=>{
  const STORE='https://apps.apple.com/app/id6851909493',SITE=/^https?:$/.test(location.protocol)?location.href.split(/[?#]/)[0].replace(/[^/]*$/,''):'https://ltechhub.github.io/lightlink-web/'
@@ -4485,16 +4485,21 @@ else showStart()
  }
  function startCoach(){
   // The second tap turns the mirror into ╲, so the hand starts where that is right.
-  const cells=Object.keys(sol).map(Number).filter(i=>sol[i]===1&&!fixed.includes(i)&&i!==puzzle[7]?.dual?.i&&i!==puzzle[7]?.split?.i)
+  // A few boards need no ╲. There the first tap is already right, and turning is only told.
+  const free=Object.keys(sol).map(Number).filter(i=>!fixed.includes(i)&&i!==puzzle[7]?.dual?.i&&i!==puzzle[7]?.split?.i),turn=free.filter(i=>sol[i]===1),cells=turn.length?turn:free
   if(!cells.length)return
   const mid=(height()-1)/2;cells.sort((a,b)=>Math.abs(Math.floor(a/6)-mid)-Math.abs(Math.floor(b/6)-mid))
-  coach={step:0,cell:cells[0]}
+  coach={step:0,cell:cells[0],turn:!!turn.length}
   point(coach.cell);say(T('Tippe hier: So setzt du einen Spiegel.','Tap here to place a mirror.'),coach.cell)
+ }
+ function numbers(first){
+  coach.step=2;wipe();shine(600000)
+  say(first+T('Die Zahlen am Rand sagen, wie viele Spiegel in jede Reihe und Spalte gehören.','The numbers at the edge say how many mirrors belong in each row and column.'),coach.cell);readFirst()
  }
  function guideOn(i){
   if(!coach)return
-  if(coach.step===0){coach.cell=i;if(board[i]!==3){wipe();coach=null;return}coach.step=1;shine(20000);point(i);say(T('Tippe nochmal: So drehst du ihn.','Tap again to turn it.'),i);return}
-  if(coach.step===1){coach.step=2;wipe();shine(600000);say(T('Super! Die Zahlen am Rand sagen, wie viele Spiegel in jede Reihe und Spalte gehören.','Great! The numbers at the edge say how many mirrors belong in each row and column.'),coach.cell);readFirst();return}
+  if(coach.step===0){coach.cell=i;if(board[i]!==3){wipe();coach=null;return}if(!coach.turn){numbers(T('Nochmal tippen würde ihn drehen. ','Another tap would turn it. '));return}coach.step=1;shine(20000);point(i);say(T('Tippe nochmal: So drehst du ihn.','Tap again to turn it.'),i);return}
+  if(coach.step===1){numbers(T('Super! ','Great! '));return}
   // Only the keyboard gets here with the text still open.
   if(coach.step===2){coach.step=3;wipe()}
   if(coach.step===3&&ready){coach=null;cueCheck=true;draw()}
