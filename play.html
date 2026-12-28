@@ -955,6 +955,8 @@ main footer{background:#091022b8;border-radius:14px}
 @media(prefers-reduced-motion:reduce){.demo *{animation:none!important}.demo .b0,.demo .b1,.demo .m1,.demo .ring{opacity:0}}
 #cells{position:absolute}
 #coach{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;z-index:9;padding:9px 14px;border-radius:14px;background:#f3f8ff;color:#0b1636;font:700 15px/1.3 DM Sans,system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 22px #0009}
+#pause{position:fixed;inset:0;z-index:50;touch-action:none}
+#coach small{display:block;margin-top:5px;font-size:12.5px;font-weight:600;color:#4a5b86}
 </style></head>
 <body class="onStart">
 <div id="sky" aria-hidden="true"><div id="scene"></div><canvas id="distant"></canvas><div class="drift"></div><i class="meteor"></i><i class="meteor second"></i><canvas id="mountains"></canvas></div>
@@ -4427,6 +4429,7 @@ else showStart()
  const clock=()=>{
   if(!run)return
   if(waiting&&!won)run.time=0
+  if(heldAt!==null){if($('#pause'))run.time=heldAt;else heldAt=null}
   race.innerHTML='<span>'+clockText(run.time)+'</span>'+(duel?'<b>'+T('Ziel ','Beat ')+clockText(duel.ms)+'</b>':'')
   race.classList.toggle('late',!!duel&&run.time>duel.ms)
  }
@@ -4455,7 +4458,7 @@ else showStart()
   guideOn(i)
  }
  // A hand on the board for the first two taps, then the numbers, then the check button. Only once per visit.
- const wipe=()=>{cueCheck=false;document.querySelectorAll('#gesture32,#coach').forEach(e=>e.remove());document.querySelectorAll('#check .hand33').forEach(e=>e.remove());$('#check').classList.remove('cue33')}
+ const wipe=()=>{cueCheck=false;document.querySelectorAll('#gesture32,#coach,#pause').forEach(e=>e.remove());document.querySelectorAll('#check .hand33').forEach(e=>e.remove());$('#check').classList.remove('cue33')}
  function say(text,cell){
   $('#coach')?.remove()
   const box=document.createElement('div');box.id='coach';box.setAttribute('role','status');box.textContent=text
@@ -4471,6 +4474,15 @@ else showStart()
   hand.style.cssText='inset:0;position:absolute;pointer-events:none'
   $('#cells').append(hand)
  }
+ // While the numbers are explained, the next tap only closes the text: no mirror, and the clock waits.
+ let heldAt=null
+ function readFirst(){
+  $('#coach').insertAdjacentHTML('beforeend','<small>'+T('Tippen zum Weiterspielen','Tap to continue')+'</small>')
+  const cover=document.createElement('div');cover.id='pause';heldAt=run.time
+  // The click ends the tap. Closing earlier would let the same tap reach the board.
+  cover.onclick=e=>{e.stopPropagation();run.time=heldAt;heldAt=null;coach.step=3;wipe();dark();draw()}
+  document.body.append(cover)
+ }
  function startCoach(){
   // The second tap turns the mirror into ╲, so the hand starts where that is right.
   const cells=Object.keys(sol).map(Number).filter(i=>sol[i]===1&&!fixed.includes(i)&&i!==puzzle[7]?.dual?.i&&i!==puzzle[7]?.split?.i)
@@ -4482,7 +4494,8 @@ else showStart()
  function guideOn(i){
   if(!coach)return
   if(coach.step===0){coach.cell=i;if(board[i]!==3){wipe();coach=null;return}coach.step=1;shine(20000);point(i);say(T('Tippe nochmal: So drehst du ihn.','Tap again to turn it.'),i);return}
-  if(coach.step===1){coach.step=2;wipe();shine(5000);say(T('Super! Die Zahlen am Rand sagen, wie viele Spiegel in jede Reihe und Spalte gehören.','Great! The numbers at the edge say how many mirrors belong in each row and column.'),coach.cell);return}
+  if(coach.step===1){coach.step=2;wipe();shine(600000);say(T('Super! Die Zahlen am Rand sagen, wie viele Spiegel in jede Reihe und Spalte gehören.','Great! The numbers at the edge say how many mirrors belong in each row and column.'),coach.cell);readFirst();return}
+  // Only the keyboard gets here with the text still open.
   if(coach.step===2){coach.step=3;wipe()}
   if(coach.step===3&&ready){coach=null;cueCheck=true;draw()}
  }
